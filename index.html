@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>USA-STREAM | Elegant IPTV Invoice System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-dark: #0f172a;
+            --accent: #e11d48;
+            --accent-dark: #be123c;
+            --accent-soft: #ffe4e8;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --gold: #fbbf24;
+            --purple: #7c3aed;
+            --purple-light: #e9d5ff;
+            --bg: #fef9f5;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-line: #f1f1f4;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.03);
+            --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 28px -8px rgba(0, 0, 0, 0.1);
+            --gradient-accent: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+            --gradient-purple: linear-gradient(115deg, #8b5cf6 0%, #6d28d9 100%);
+            --blue-mail: #2563eb;
+            --green-phone: #16a34a;
+        }
+
+        body {
+            font-family: 'Inter', 'Space Grotesk', sans-serif;
+            background: linear-gradient(145deg, #fdf8f5 0%, #f0f2f8 100%);
+            min-height: 100vh;
+            padding: 18px;
+        }
+
+        body.dark {
+            --bg: #0f1724;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-line: #334155;
+            --accent-soft: #2d3a4e;
+            --purple-light: #2d2a4e;
+            --blue-mail: #60a5fa;
+            --green-phone: #4ade80;
+            background: linear-gradient(145deg, #0a0f1a 0%, #111827 100%);
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(225,29,72,0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(225,29,72,0.05); }
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .glass-header {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 10px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(225,29,72,0.1);
+            animation: fadeSlide 0.4s ease;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-badge {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-accent);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: gentlePulse 2s infinite;
+        }
+        .logo-badge i { font-size: 22px; color: white; }
+        .logo-text h1 { font-size: 21px; font-weight: 800; background: var(--gradient-accent); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.5px; }
+        .logo-text p { font-size: 9px; color: var(--text-muted); }
+        .dark-toggle {
+            background: var(--accent-soft);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--accent);
+            transition: 0.2s;
+        }
+
+        /* stats row */
+        .stats-mini {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-pill {
+            background: var(--card-bg);
+            border-radius: 60px;
+            padding: 5px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-line);
+            flex: 1 0 auto;
+        }
+        .stat-pill i { font-size: 14px; color: var(--accent); }
+        .stat-pill span { font-size: 10px; font-weight: 500; color: var(--text-muted); }
+        .stat-pill strong { font-size: 12px; font-weight: 800; color: var(--text-main); margin-left: 4px; }
+
+        /* 2 columns */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* forms */
+        .form-card {
+            background: var(--card-bg);
+            border-radius: 26px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-line);
+            animation: fadeSlide 0.45s ease;
+        }
+        .form-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            border-left: 3px solid var(--accent);
+            padding-left: 12px;
+        }
+        .form-title i { font-size: 18px; color: var(--accent); background: var(--accent-soft); padding: 6px; border-radius: 12px; }
+        .form-title h3 { font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .input-field { margin-bottom: 12px; }
+        .input-field label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+        .input-field input, .input-field select, .input-field textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border-line);
+            border-radius: 16px;
+            font-size: 12px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            transition: 0.2s;
+            font-family: 'Inter', monospace;
+        }
+        .input-field input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(225,29,72,0.1); }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn {
+            padding: 7px 16px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--gradient-accent); color: white; box-shadow: 0 2px 6px rgba(225,29,72,0.3); }
+        .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.02); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border-line); color: var(--text-main); }
+        .btn-group { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+        /* ========= INVOICE PREMIUM - ELEGANT & COMPACT ========= */
+        .invoice-premium {
+            background: var(--card-bg);
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(225,29,72,0.15);
+            transition: all 0.2s;
+        }
+        .invoice-header-premium {
+            background: var(--gradient-accent);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .invoice-header-premium h3 { font-size: 17px; font-weight: 800; color: white; display: flex; align-items: center; gap: 8px; letter-spacing: -0.3px; }
+        .invoice-body-scroll {
+            padding: 16px 20px;
+            overflow: visible;
+        }
+
+        /* INVOICE STYLES - MINIMAL SPACING, ELEGANT TYPOGRAPHY */
+        .inv-block {
+            margin-bottom: 8px;
+        }
+        .inv-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .title-separator {
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(90deg, var(--accent) 0%, rgba(225,29,72,0.12) 100%);
+            border-radius: 4px;
+        }
+        .inv-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 11.5px;
+            line-height: 1.35;
+            margin-bottom: 3px;
+        }
+        .inv-line strong { font-weight: 700; color: var(--text-main); font-size: 11.5px; }
+        .contact-row-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 2px;
+            margin-bottom: 2px;
+        }
+        .contact-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 30px;
+        }
+        .contact-chip.email-chip { background: #dbeafe; color: var(--blue-mail); }
+        .contact-chip.phone-chip { background: #dcfce7; color: var(--green-phone); }
+        body.dark .contact-chip.email-chip { background: #1e3a8a; color: #93c5fd; }
+        body.dark .contact-chip.phone-chip { background: #14532d; color: #86efac; }
+        
+        /* KEY + MAC inline - compact */
+        .creds-one-line {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: var(--accent-soft);
+            border-radius: 18px;
+            padding: 5px 14px;
+            margin: 5px 0 8px 0;
+        }
+        .creds-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+        }
+        .creds-item strong { font-size: 10.5px; font-weight: 700; color: var(--text-main); }
+        .key-chip, .mac-chip {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 30px;
+            letter-spacing: 0.2px;
+        }
+        .key-chip { background: var(--accent); color: white; }
+        .mac-chip { background: var(--success); color: white; }
+
+        /* SERVICE PLAN - elegant card */
+        .service-plan-card {
+            background: var(--purple-light);
+            border-radius: 20px;
+            padding: 10px 14px;
+            margin: 8px 0 8px 0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(124,58,237,0.2);
+        }
+        .service-plan-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(124,58,237,0.12);
+        }
+        .service-plan-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(124,58,237,0.25);
+        }
+        .service-plan-header i {
+            font-size: 14px;
+            color: var(--purple);
+            background: white;
+            padding: 4px;
+            border-radius: 10px;
+        }
+        body.dark .service-plan-header i { background: #4c1d95; color: #c4b5fd; }
+        .service-plan-header h4 {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--purple);
+            letter-spacing: -0.2px;
+        }
+        body.dark .service-plan-header h4 { color: #c4b5fd; }
+        
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px 10px;
+        }
+        .service-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 10.5px;
+            padding: 2px 0;
+        }
+        .service-item strong {
+            font-weight: 700;
+            color: #6d28d9;
+            font-size: 10.5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .service-item strong i {
+            font-size: 8px;
+            color: #8b5cf6;
+        }
+        body.dark .service-item strong { color: #a78bfa; }
+        .service-item span {
+            color: var(--text-main);
+            font-weight: 500;
+            text-align: right;
+            font-size: 10.5px;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        .m3u-link {
+            font-size: 9px;
+            word-break: break-all;
+            font-family: monospace;
+            background: rgba(0,0,0,0.03);
+            padding: 2px 5px;
+            border-radius: 6px;
+        }
+
+        .price-gold {
+            background: linear-gradient(115deg, #fef9c3, #fde047);
+            border-radius: 20px;
+            padding: 8px;
+            text-align: center;
+            margin: 8px 0 8px 0;
+        }
+        body.dark .price-gold { background: linear-gradient(115deg, #fbbf24, #f59e0b); }
+        .price-gold .big-price { font-size: 24px; font-weight: 800; color: #0c0a2a; letter-spacing: -1px; }
+        .price-gold .small-label { font-size: 9px; opacity: 0.8; font-weight: 500; }
+        
+        .renewal-compact {
+            background: #fef9e3;
+            border-radius: 18px;
+            padding: 5px 10px;
+            text-align: center;
+            margin: 6px 0;
+            border: 1px solid #fde047;
+            font-size: 9.5px;
+            font-weight: 500;
+        }
+        body.dark .renewal-compact { background: #2d2a1a; border-color: #ca8a04; }
+        .footer-lite {
+            text-align: center;
+            font-size: 8.5px;
+            color: var(--text-muted);
+            padding-top: 6px;
+            border-top: 1px solid var(--border-line);
+            margin-top: 6px;
+        }
+        .invoice-body-scroll {
+            overflow-y: visible !important;
+            max-height: none !important;
+        }
+        @media (max-width: 880px) {
+            .dashboard { grid-template-columns: 1fr; gap: 18px; }
+            .invoice-premium { position: relative; top: 0; }
+        }
+        @media (max-width: 550px) {
+            .row-2 { grid-template-columns: 1fr; }
+            .invoice-body-scroll { padding: 14px; }
+            .price-gold .big-price { font-size: 22px; }
+            .service-grid { grid-template-columns: 1fr; }
+            .service-item.full-width { grid-column: span 1; }
+            .creds-one-line { flex-direction: column; align-items: flex-start; gap: 5px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="glass-header">
+        <div class="logo-area">
+            <div class="logo-badge"><i class="fas fa-tower-broadcast"></i></div>
+            <div class="logo-text"><h1>USA-STREAM</h1><p><i class="fas fa-globe"></i> Global IPTV · Premium Quality</p></div>
+        </div>
+        <button class="dark-toggle" id="darkModeBtn"><i class="fas fa-moon"></i> Dark Mode</button>
+    </div>
+
+    <div class="stats-mini">
+        <div class="stat-pill"><i class="fas fa-building"></i><span>Company</span><strong id="statCompany">—</strong></div>
+        <div class="stat-pill"><i class="fas fa-user"></i><span>Customer</span><strong id="statCustomer">—</strong></div>
+        <div class="stat-pill"><i class="fas fa-tv"></i><span>Package</span><strong id="statService">—</strong></div>
+        <div class="stat-pill"><i class="fas fa-dollar-sign"></i><span>Total</span><strong id="statAmount">$0</strong></div>
+    </div>
+
+    <div class="dashboard">
+        <!-- LEFT FORMS -->
+        <div>
+            <div class="form-card">
+                <div class="form-title"><i class="fas fa-building"></i><h3>Company Details</h3></div>
+                <div class="input-field"><label>Company Name</label><input type="text" id="compName" placeholder="USA-STREAM LLC"></div>
+                <div class="row-2"><div class="input-field"><label>Email</label><input type="email" id="compEmail" placeholder="support@usa-stream.com"></div>
+                <div class="input-field"><label>Phone</label><input type="tel" id="compPhone" placeholder="+1 888 456 7890"></div></div>
+                <div class="btn-group"><button class="btn btn-primary" id="saveCompanyBtn"><i class="fas fa-save"></i> Save Company</button></div>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title"><i class="fas fa-id-card"></i><h3>Customer & Credentials</h3></div>
+                <div class="input-field"><label>Full Name</label><input type="text" id="custName" placeholder="Michael Rodriguez"></div>
+                <div class="row-2"><div class="input-field"><label>Email</label><input type="email" id="custEmail" placeholder="client@domain.com"></div>
+                <div class="input-field"><label>Phone</label><input type="tel" id="custPhone" placeholder="+1 987 654 3210"></div></div>
+                <div class="row-2">
+                    <div class="input-field"><label><i class="fas fa-key"></i> Key</label><input type="text" id="activationKey" placeholder="457866"></div>
+                    <div class="input-field"><label><i class="fas fa-microchip"></i> MAC Address</label><input type="text" id="macAddress" placeholder="54:67:89:99:D4:56" maxlength="17"></div>
+                </div>
+                <div class="btn-group"><button class="btn btn-primary" id="saveCustomerBtn"><i class="fas fa-save"></i> Save Customer & Keys</button></div>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title"><i class="fas fa-satellite-dish"></i><h3>Service Plan</h3></div>
+                <div class="row-2">
+                    <div class="input-field"><label>Package</label><select id="serviceType"><option value="IPTV Premium Plus">✨ IPTV Premium Plus</option><option value="IPTV Ultra HD">📺 IPTV Ultra HD</option><option value="IPTV Sports Pro">⚽ IPTV Sports Pro</option></select></div>
+                    <div class="input-field"><label>Duration</label><select id="duration"><option value="1 Month">1 Month</option><option value="3 Months">3 Months</option><option value="6 Months">6 Months</option><option value="1 Year" selected>1 Year</option><option value="Lifetime">🔥 Lifetime</option></select></div>
+                </div>
+                <div class="row-2">
+                    <div class="input-field"><label>Price (USD)</label><input type="number" id="price" value="299" step="1"></div>
+                    <div class="input-field"><label>M3U URL</label><input type="text" id="m3uLink" placeholder="https://server/playlist.m3u"></div>
+                </div>
+                <div class="input-field"><label>Extra Notes</label><textarea id="serviceNote" rows="2" placeholder="Additional info..."></textarea></div>
+                <div class="btn-group"><button class="btn btn-primary" id="saveServiceBtn"><i class="fas fa-save"></i> Save Plan</button><button class="btn btn-outline" id="resetAllBtn"><i class="fas fa-undo-alt"></i> Reset</button></div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE - ELEGANT INVOICE -->
+        <div class="invoice-premium">
+            <div class="invoice-header-premium">
+                <div><h3><i class="fas fa-file-invoice-dollar"></i> OFFICIAL INVOICE</h3></div>
+                <button class="btn btn-primary" id="downloadPDFbtn" style="background: white; color: var(--accent); box-shadow: none;"><i class="fas fa-download"></i> PDF</button>
+            </div>
+            <div class="invoice-body-scroll" id="invoicePreviewArea"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // data models
+    let company = { name: '', email: '', phone: '' };
+    let customer = { name: '', email: '', phone: '', key: '', mac: '' };
+    let service = { type: 'IPTV Premium Plus', duration: '1 Year', price: 299, m3u: 'https://fhhjkkiihjkjigxxxxgbjkkkkkkkk', note: 'Iboplayer' };
+
+    function loadStorage() {
+        let c = localStorage.getItem('usa_comp'); if(c) { company = JSON.parse(c); fillComp(); }
+        let cust = localStorage.getItem('usa_cust'); if(cust) { customer = JSON.parse(cust); fillCust(); }
+        let srv = localStorage.getItem('usa_srv'); if(srv) { service = JSON.parse(srv); fillSrv(); }
+        updateStats(); renderInvoice();
+    }
+    function fillComp() { document.getElementById('compName').value = company.name || ''; document.getElementById('compEmail').value = company.email || ''; document.getElementById('compPhone').value = company.phone || ''; }
+    function fillCust() { 
+        document.getElementById('custName').value = customer.name || '';
+        document.getElementById('custEmail').value = customer.email || '';
+        document.getElementById('custPhone').value = customer.phone || '';
+        document.getElementById('activationKey').value = customer.key || '';
+        document.getElementById('macAddress').value = customer.mac || '';
+    }
+    function fillSrv() { 
+        document.getElementById('serviceType').value = service.type;
+        document.getElementById('duration').value = service.duration;
+        document.getElementById('price').value = service.price;
+        document.getElementById('m3uLink').value = service.m3u || '';
+        document.getElementById('serviceNote').value = service.note || '';
+    }
+
+    function saveCompany() { company = { name: document.getElementById('compName').value, email: document.getElementById('compEmail').value, phone: document.getElementById('compPhone').value }; localStorage.setItem('usa_comp', JSON.stringify(company)); updateStats(); renderInvoice(); showToast('🏢 Company saved'); }
+    function saveCustomer() { 
+        customer = { name: document.getElementById('custName').value, email: document.getElementById('custEmail').value, phone: document.getElementById('custPhone').value, key: document.getElementById('activationKey').value, mac: document.getElementById('macAddress').value }; 
+        localStorage.setItem('usa_cust', JSON.stringify(customer)); updateStats(); renderInvoice(); showToast('🔐 Keys & Customer saved'); 
+    }
+    function saveService() { 
+        service = { type: document.getElementById('serviceType').value, duration: document.getElementById('duration').value, price: parseFloat(document.getElementById('price').value), m3u: document.getElementById('m3uLink').value, note: document.getElementById('serviceNote').value }; 
+        localStorage.setItem('usa_srv', JSON.stringify(service)); updateStats(); renderInvoice(); showToast('📡 Service plan updated'); 
+    }
+
+    function updateStats() {
+        document.getElementById('statCompany').innerHTML = company.name ? company.name.slice(0, 14) : '—';
+        document.getElementById('statCustomer').innerHTML = customer.name ? customer.name.slice(0, 14) : '—';
+        document.getElementById('statService').innerHTML = service.type.slice(0, 14);
+        document.getElementById('statAmount').innerHTML = `$${service.price.toFixed(0)}`;
+    }
+
+    function renderInvoice() {
+        const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+        let exp = new Date();
+        if(service.duration === '1 Month') exp.setMonth(exp.getMonth()+1);
+        else if(service.duration === '3 Months') exp.setMonth(exp.getMonth()+3);
+        else if(service.duration === '6 Months') exp.setMonth(exp.getMonth()+6);
+        else if(service.duration === '1 Year') exp.setFullYear(exp.getFullYear()+1);
+        else exp.setFullYear(exp.getFullYear()+50);
+        const expDate = exp.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+        const invoiceRef = `US-${Date.now().toString().slice(-8)}`;
+        const hasValid = customer.key && customer.mac;
+
+        const companyEmail = company.email || 'support@usa-stream.com';
+        const companyPhone = company.phone || '+1 888 456 7890';
+        const customerPhoneDisplay = customer.phone || '—';
+
+        const invoiceHtml = `
+            <div class="inv-block">
+                <div class="inv-title"><i class="fas fa-building"></i> COMPANY <div class="title-separator"></div></div>
+                <div class="inv-line"><strong>${company.name || 'USA-STREAM LLC'}</strong></div>
+                <div class="contact-row-inline">
+                    <span class="contact-chip email-chip"><i class="fas fa-envelope"></i> ${companyEmail}</span>
+                    <span class="contact-chip phone-chip"><i class="fas fa-phone-alt"></i> ${companyPhone}</span>
+                </div>
+            </div>
+
+            <div class="inv-block">
+                <div class="inv-title"><i class="fas fa-user"></i> CUSTOMER <div class="title-separator"></div></div>
+                <div class="contact-row-inline">
+                    <span class="contact-chip email-chip"><i class="fas fa-user"></i> <strong>${customer.name || 'Valued Client'}</strong></span>
+                    <span class="contact-chip phone-chip"><i class="fas fa-phone-alt"></i> ${customerPhoneDisplay}</span>
+                </div>
+                <div class="inv-line">${customer.email || 'client@example.com'}</div>
+            </div>
+
+            <div class="creds-one-line">
+                <div class="creds-item"><i class="fas fa-key"></i> <strong>Key:</strong> ${hasValid ? `<span class="key-chip">${customer.key}</span>` : '<span style="color:var(--accent);font-size:10px;">⚠ missing</span>'}</div>
+                <div class="creds-item"><i class="fas fa-microchip"></i> <strong>MAC:</strong> ${hasValid ? `<span class="mac-chip">${customer.mac}</span>` : '<span style="color:var(--accent);font-size:10px;">⚠ missing</span>'}</div>
+            </div>
+
+            <div class="service-plan-card">
+                <div class="service-plan-header">
+                    <i class="fas fa-tv"></i>
+                    <h4>SERVICE PLAN</h4>
+                </div>
+                <div class="service-grid">
+                    <div class="service-item"><strong><i class="fas fa-minus"></i> Package:</strong> <span>${service.type}</span></div>
+                    <div class="service-item"><strong><i class="fas fa-minus"></i> Duration:</strong> <span>${service.duration}</span></div>
+                    <div class="service-item"><strong><i class="fas fa-minus"></i> Price:</strong> <span>$${service.price.toFixed(2)} USD</span></div>
+                    ${service.m3u ? `<div class="service-item full-width"><strong><i class="fas fa-minus"></i> M3U:</strong> <span class="m3u-link">${service.m3u}</span></div>` : '<div class="service-item full-width"><span style="color:var(--accent);">⚠ M3U link not provided</span></div>'}
+                    ${service.note ? `<div class="service-item full-width"><strong><i class="fas fa-minus"></i> Notes:</strong> <span>${service.note}</span></div>` : ''}
+                    <div class="service-item"><strong><i class="fas fa-minus"></i> Invoice #:</strong> <span>${invoiceRef}</span></div>
+                    <div class="service-item"><strong><i class="fas fa-minus"></i> Issue Date:</strong> <span>${today}</span></div>
+                    <div class="service-item"><strong><i class="fas fa-minus"></i> Expiry:</strong> <span>${expDate}</span></div>
+                </div>
+            </div>
+
+            <div class="price-gold">
+                <div class="big-price">$${service.price.toFixed(2)}</div>
+                <div class="small-label"><i class="fas fa-dollar-sign" style="font-size:9px;"></i> Total Amount USD</div>
+            </div>
+
+            <div class="renewal-compact">
+                <i class="fas fa-gift" style="font-size:11px;"></i> <strong>Renew & save up to 30%</strong> — Contact support for loyalty offers.
+            </div>
+
+            <div class="footer-lite">
+                <i class="fas fa-envelope" style="color: var(--blue-mail);"></i> billing@usa-stream.com   |   
+                <i class="fab fa-whatsapp" style="color: #25D366;"></i> +212 690-468666<br>
+                © 2025 USA-STREAM · Global IPTV Provider
+            </div>
+        `;
+        document.getElementById('invoicePreviewArea').innerHTML = invoiceHtml;
+    }
+
+    async function downloadInvoicePDF() {
+        const element = document.getElementById('invoicePreviewArea');
+        const canvas = await html2canvas(element, { scale: 2.2, backgroundColor: '#ffffff', logging: false });
+        const imgData = canvas.toDataURL('image/png');
+        pdfMake.createPdf({ content: [{ image: imgData, width: 520 }], pageSize: 'A4', pageMargins: [20,20,20,20] }).download(`USA-STREAM_Invoice_${Date.now()}.pdf`);
+        showToast('✅ PDF successfully generated');
+    }
+
+    function resetEverything() { if(confirm('⚠️ Reset all data?')) { localStorage.clear(); location.reload(); } }
+    function showToast(msg) { const toast = document.createElement('div'); toast.style.cssText = 'position:fixed; bottom:22px; right:22px; background:var(--card-bg); color:var(--text-main); padding:8px 20px; border-radius:50px; box-shadow:0 10px 20px rgba(0,0,0,0.1); z-index:9999; font-size:12px; font-weight:600; border-left:4px solid #10b981;'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(()=>toast.remove(), 2300); }
+
+    document.getElementById('macAddress')?.addEventListener('input', function(e) {
+        let val = e.target.value.toUpperCase().replace(/[^A-F0-9]/g, '');
+        let formatted = '';
+        for(let i=0; i<val.length && i<12; i++) { if(i>0 && i%2===0) formatted += ':'; formatted += val[i]; }
+        e.target.value = formatted;
+    });
+
+    document.getElementById('saveCompanyBtn')?.addEventListener('click', saveCompany);
+    document.getElementById('saveCustomerBtn')?.addEventListener('click', saveCustomer);
+    document.getElementById('saveServiceBtn')?.addEventListener('click', saveService);
+    document.getElementById('resetAllBtn')?.addEventListener('click', resetEverything);
+    document.getElementById('downloadPDFbtn')?.addEventListener('click', downloadInvoicePDF);
+    document.getElementById('darkModeBtn')?.addEventListener('click', () => { document.body.classList.toggle('dark'); localStorage.setItem('dark_theme', document.body.classList.contains('dark')); });
+    if(localStorage.getItem('dark_theme') === 'true') document.body.classList.add('dark');
+
+    ['compName','compEmail','compPhone'].forEach(id => document.getElementById(id)?.addEventListener('input', saveCompany));
+    ['custName','custEmail','custPhone','activationKey','macAddress'].forEach(id => document.getElementById(id)?.addEventListener('input', saveCustomer));
+    ['serviceType','duration','price','m3uLink','serviceNote'].forEach(id => document.getElementById(id)?.addEventListener('input', saveService));
+
+    loadStorage();
+</script>
+</body>
+</html>
